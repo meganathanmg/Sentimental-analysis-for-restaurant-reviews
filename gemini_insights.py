@@ -24,7 +24,7 @@ def generate_gemini_summary(api_key: str, data: BatchInsightsInput) -> str:
     import google.generativeai as genai
 
     genai.configure(api_key=api_key)
-    model = genai.GenerativeModel("gemini-1.5-flash")
+    model = genai.GenerativeModel("gemini-2.5-flash")
 
     prompt = f"""
 You are an analytics assistant for a restaurant owner.
