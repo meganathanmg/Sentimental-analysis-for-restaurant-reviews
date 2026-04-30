@@ -4,11 +4,6 @@ Restaurant Review System is a Flask-based web application that allows restaurant
 The system enables users to perform sentiment analysis on individual reviews or upload a text file containing multiple reviews for comprehensive analysis.
 The user-friendly interface ensures easy navigation and understanding of the sentiment analysis results, which are presented through interactive visualizations.
 
-The user interface is designed with simplicity in mind, utilizing [Bootstrap CSS](https://getbootstrap.com/) to ensure a clean and responsive design.
-
-Live Demo ---> [Render](https://restaurant-review-analysis-system-xe67.onrender.com)
-
-![intro img](img/intro.png)
 
 ## Features
 
@@ -37,7 +32,7 @@ Restaurant-Review-System/
 
 1. **Clone the Repository**:
     ```bash
-    git clone https://github.com/Vikranth3140/Restaurant-Review-Analysis-System.git
+    git clone https://github.com/meganathanmg/Sentimental-analysis-for-restaurant-reviews.git
     cd Restaurant-Review-Analysis-System
     ```
 
@@ -57,6 +52,3 @@ Restaurant-Review-System/
     - Click on `Upload Reviews File` to upload a text file containing multiple reviews for batch analysis.
     - Navigate to the `Dashboard` to view visualizations and analytical insights of the sentiment analysis results.
 
-## License
-
-This project is licensed under the [MIT License](LICENSE).
