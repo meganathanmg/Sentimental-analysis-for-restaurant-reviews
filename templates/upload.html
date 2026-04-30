@@ -1,21 +1,36 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload Customer Reviews</title>
-    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
-    <div class="container">
-        <h1 class="mt-4">Upload Customer Reviews</h1>
-        <form method="post" enctype="multipart/form-data">
-            <div class="form-group">
-                <label for="file">Choose file:</label>
-                <input type="file" class="form-control" id="file" name="file">
-            </div>
+{% extends "base.html" %}
+
+{% block title %}Upload Reviews{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card p-4">
+        <h1 class="h4 mb-1">Upload reviews</h1>
+        <p class="text-muted mb-4">Upload a `.txt`, `.csv`, or `.xlsx` file. For CSV/XLSX, include a `review` column (optional: `restaurant`).</p>
+
+        <form method="post" enctype="multipart/form-data" class="vstack gap-3">
+          <input type="hidden" name="restaurant_id" value="{{ selected_restaurant_id }}" />
+
+          <div>
+            <label for="file" class="form-label">File</label>
+            <input type="file" class="form-control" id="file" name="file" accept=".txt,.csv,.xlsx" required />
+            <div class="form-text text-muted">Tip: add a `restaurant` column to auto-route rows to different restaurants.</div>
+          </div>
+
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" value="on" id="generateInsights" name="generate_insights" />
+            <label class="form-check-label" for="generateInsights">
+              Generate Gemini insights for this batch (requires `GEMINI_API_KEY`)
+            </label>
+          </div>
+
+          <div class="d-flex gap-2">
             <button type="submit" class="btn btn-primary">Upload</button>
+            <a class="btn btn-outline-primary" href="{{ url_for('dashboard', restaurant_id=selected_restaurant_id) }}">View dashboard</a>
+          </div>
         </form>
+      </div>
     </div>
-</body>
-</html>
+  </div>
+{% endblock %}

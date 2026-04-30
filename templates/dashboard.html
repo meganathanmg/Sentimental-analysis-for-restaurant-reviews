@@ -1,28 +1,225 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analytics Dashboard</title>
-    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
-</head>
-<body>
-    <div class="container">
-        <h1 class="mt-4">Analytics Dashboard</h1>
-        <div id="dashboard"></div>
-        {% if graphJSON %}
-            <script>
-                var graphJSON = {{ graphJSON|safe }};
-                Plotly.newPlot('dashboard', graphJSON.data, graphJSON.layout);
-            </script>
-        {% else %}
-            <p>No data available to display.</p>
-        {% endif %}
-    </div>
+{% extends "base.html" %}
 
-    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
-</body>
-</html>
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+  <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap">
+    <div>
+      <h1 class="h4 mb-1">Analytics dashboard</h1>
+      <p class="text-muted mb-0">Filter by date range and export review data.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('export_csv', restaurant_id=selected_restaurant_id, start=start, end=end) }}">Export CSV</a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('upload_file') }}">Upload more</a>
+    </div>
+  </div>
+
+  <div class="card p-3 mt-3">
+    <form class="row g-2 align-items-end" method="get" action="{{ url_for('dashboard') }}">
+      <input type="hidden" name="restaurant_id" value="{{ selected_restaurant_id }}" />
+      <div class="col-sm-4 col-md-3">
+        <label class="form-label">Start</label>
+        <input class="form-control" type="date" name="start" value="{{ start }}" />
+      </div>
+      <div class="col-sm-4 col-md-3">
+        <label class="form-label">End</label>
+        <input class="form-control" type="date" name="end" value="{{ end }}" />
+      </div>
+      <div class="col-sm-4 col-md-3">
+        <label class="form-label">Min compound</label>
+        <input class="form-control" type="number" step="0.01" min="-1" max="1" name="min_compound" value="{{ min_compound }}" placeholder="e.g. 0.10" />
+      </div>
+      <div class="col-sm-4 col-md-3">
+        <button class="btn btn-outline-primary w-100" type="submit">Apply filters</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="row g-3 mt-0">
+    <div class="col-lg-8">
+      <div class="card p-3 mt-3">
+        <div class="fw-semibold mb-2">Sentiment trend</div>
+        {% if graphJSON %}
+          <div id="dashboardPlot" style="height: 420px;"></div>
+        {% else %}
+          <div class="text-muted small">No data available yet.</div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card p-3 mt-3">
+        <div class="fw-semibold mb-2">Compound distribution</div>
+        {% if histGraphJSON %}
+          <div id="histPlot" style="height: 420px;"></div>
+        {% else %}
+          <div class="text-muted small">Need more reviews to show a distribution.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card p-3 mt-3">
+    <div class="fw-semibold mb-2">Aspect breakdown</div>
+    {% if aspectGraphJSON %}
+      <div id="aspectPlot" style="height: 380px;"></div>
+    {% else %}
+      <div class="text-muted small">No aspect mentions found yet (try reviews that mention service/food/ambiance).</div>
+    {% endif %}
+  </div>
+
+  <div class="row g-3 mt-0">
+    <div class="col-lg-6">
+      <div class="card p-3 mt-3">
+        <div class="fw-semibold mb-2">Most positive</div>
+        <ol class="mb-0 small">
+          {% for r in most_positive %}
+            {% set c = (r.vader_scores or {}).get("compound") %}
+            <li class="mb-2">
+              <div class="d-flex justify-content-between gap-2">
+                <div class="text-muted">{{ r.created_at.strftime("%Y-%m-%d") if r.created_at else "" }}</div>
+                <span class="badge bg-success">{{ "%.2f"|format(c or 0) }}</span>
+              </div>
+              <div>{{ r.text }}</div>
+            </li>
+          {% else %}
+            <div class="text-muted small">Not enough data.</div>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card p-3 mt-3">
+        <div class="fw-semibold mb-2">Most negative</div>
+        <ol class="mb-0 small">
+          {% for r in most_negative %}
+            {% set c = (r.vader_scores or {}).get("compound") %}
+            <li class="mb-2">
+              <div class="d-flex justify-content-between gap-2">
+                <div class="text-muted">{{ r.created_at.strftime("%Y-%m-%d") if r.created_at else "" }}</div>
+                <span class="badge bg-danger">{{ "%.2f"|format(c or 0) }}</span>
+              </div>
+              <div>{{ r.text }}</div>
+            </li>
+          {% else %}
+            <div class="text-muted small">Not enough data.</div>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="card p-3 mt-3">
+    <div class="fw-semibold mb-2">Latest batch insights</div>
+    {% for b in batches %}
+      <div class="card p-3 mb-2">
+        <div class="d-flex justify-content-between align-items-center gap-2">
+          <div class="small">
+            <span class="badge badge-soft">{{ b.filename }}</span>
+            <span class="text-muted ms-2">{{ b.created_at.strftime("%Y-%m-%d %H:%M") if b.created_at else "" }}</span>
+            <span class="text-muted ms-2">rows: {{ b.row_count }}</span>
+          </div>
+        </div>
+        {% if b.gemini_summary %}
+          <div class="small mt-2" style="white-space: pre-wrap;">{{ b.gemini_summary }}</div>
+        {% else %}
+          <div class="text-muted small mt-2">No Gemini summary stored for this batch.</div>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="text-muted small">No batch uploads yet.</div>
+    {% endfor %}
+  </div>
+
+  <div class="card p-3 mt-3 border border-danger-subtle">
+    <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap">
+      <div>
+        <div class="fw-semibold text-danger">Danger zone</div>
+        <div class="text-muted small">This deletes all reviews + uploads for the selected restaurant only. This can’t be undone.</div>
+      </div>
+      <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#clearDataModal">
+        Clear this restaurant’s data
+      </button>
+    </div>
+  </div>
+
+  <div class="modal fade" id="clearDataModal" tabindex="-1" aria-labelledby="clearDataModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="clearDataModalLabel">Clear restaurant data</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form method="post" action="{{ url_for('clear_restaurant_data', restaurant_id=selected_restaurant_id) }}">
+          <div class="modal-body">
+            <p class="mb-2">This will permanently delete:</p>
+            <ul class="mb-3">
+              <li>All reviews for this restaurant</li>
+              <li>All batch uploads + Gemini summaries</li>
+            </ul>
+            <div class="mb-2">
+              <label for="confirmDelete" class="form-label">Type <span class="badge text-bg-danger">DELETE</span> to confirm</label>
+              <input id="confirmDelete" name="confirm" class="form-control" autocomplete="off" required />
+            </div>
+            <div class="text-muted small">Tip: make sure you selected the correct restaurant in the top-right dropdown.</div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-danger">Delete data</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="card p-3 mt-3">
+    <div class="fw-semibold mb-2">Recent reviews (up to 100)</div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead>
+          <tr>
+            <th style="width: 140px;">When</th>
+            <th>Review</th>
+            <th style="width: 90px;" class="text-end">Compound</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in recent_reviews %}
+            {% set c = (r.vader_scores or {}).get("compound") %}
+            <tr>
+              <td class="text-muted small">{{ r.created_at.strftime("%Y-%m-%d %H:%M") if r.created_at else "" }}</td>
+              <td class="small">{{ r.text }}</td>
+              <td class="text-end">
+                <span class="badge {% if c is not none and c >= 0.05 %}bg-success{% elif c is not none and c <= -0.05 %}bg-danger{% else %}bg-secondary{% endif %}">
+                  {{ "%.2f"|format(c or 0) }}
+                </span>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="3" class="text-muted">No reviews in this range.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {% if graphJSON %}
+    <script>
+      const graphJSON = {{ graphJSON|safe }};
+      Plotly.newPlot('dashboardPlot', graphJSON.data, graphJSON.layout, {displayModeBar: true, responsive: true});
+    </script>
+  {% endif %}
+  {% if histGraphJSON %}
+    <script>
+      const histGraphJSON = {{ histGraphJSON|safe }};
+      Plotly.newPlot('histPlot', histGraphJSON.data, histGraphJSON.layout, {displayModeBar: false, responsive: true});
+    </script>
+  {% endif %}
+  {% if aspectGraphJSON %}
+    <script>
+      const aspectGraphJSON = {{ aspectGraphJSON|safe }};
+      Plotly.newPlot('aspectPlot', aspectGraphJSON.data, aspectGraphJSON.layout, {displayModeBar: false, responsive: true});
+    </script>
+  {% endif %}
+{% endblock %}

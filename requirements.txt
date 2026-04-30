@@ -1,5 +1,6 @@
 Flask
-nltk
+Flask-SQLAlchemy
+SQLAlchemy
 numpy
 pandas
 gunicorn
@@ -7,3 +8,6 @@ Werkzeug
 textblob
 vaderSentiment
 plotly
+psycopg2-binary
+openpyxl
+google-generativeai

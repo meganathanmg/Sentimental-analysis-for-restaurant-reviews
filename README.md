@@ -1,13 +1,13 @@
 # Restaurant Review System
 
-Restaurant Review System is a Flask-based web application that allows restaurant owners to analyze and visualize customer reviews. This platform leverages natural language processing (NLP) techniques using the [Natural Language Toolkit (NLTK)](https://www.nltk.org/) and [TextBlob](https://textblob.readthedocs.io/en/dev/) in Python.
+Restaurant Review System is a Flask-based web application that allows restaurant owners to analyze and visualize customer reviews. This platform leverages natural language processing (NLP) techniques using [VADER Sentiment](https://github.com/cjhutto/vaderSentiment) and [TextBlob](https://textblob.readthedocs.io/en/dev/) in Python.
 The system enables users to perform sentiment analysis on individual reviews or upload a text file containing multiple reviews for comprehensive analysis.
 The user-friendly interface ensures easy navigation and understanding of the sentiment analysis results, which are presented through interactive visualizations.
 
 
 ## Features
 
-- **Sentiment Analysis**: Analyzes the sentiment of individual customer reviews or a batch of reviews from a text file, providing scores for positive, negative, neutral, and compound sentiments using NLTK's VADER and TextBlob.
+- **Sentiment Analysis**: Analyzes the sentiment of individual customer reviews or a batch of reviews from a text file, providing scores for positive, negative, neutral, and compound sentiments using VADER and TextBlob.
 - **Aspect-Based Sentiment Analysis**: Identifies and analyzes sentiments towards specific aspects of the restaurant experience, such as service, food, and ambiance.
 - **File Upload for Batch Analysis**: Allows users to upload a text file containing multiple customer reviews, enabling batch processing and analysis of reviews.
 - **Analytics Dashboard**: Provides a visual dashboard to display sentiment trends over time, aspect-based sentiment breakdowns, and other analytical insights using interactive charts.
